@@ -6,6 +6,7 @@ name: Upmerge (caller)
 
 on:
     push:
+    workflow_dispatch: ~
 
 permissions:
     contents: write
