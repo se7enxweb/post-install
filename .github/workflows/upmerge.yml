@@ -1,10 +1,17 @@
 name: Upmerge (caller)
 
+# Merges a pushed maintenance branch up into the next one, as named in
+# .github/upmerge-map.json (or se7enxweb/upmerge-map). Without a map nothing
+# is merged.
+
 on:
     push:
 
+permissions:
+    contents: write
+
 jobs:
     merge:
-        uses: ibexa/gh-workflows/.github/workflows/upmerge.yml@main
+        uses: se7enxweb/gh-workflows/.github/workflows/upmerge.yml@main
         secrets:
-            robot-token: ${{ secrets.EZROBOT_PAT }}
+            robot-token: ${{ secrets.SE7ENX_ROBOT_PAT }}
