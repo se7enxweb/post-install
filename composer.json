@@ -1,5 +1,5 @@
 {
-    "name": "ibexa/post-install",
+    "name": "se7enxweb/post-install",
     "description": "Post Installation Tool for Ibexa products",
     "license": "(GPL-2.0-only or proprietary)",
     "type": "composer-plugin",
@@ -10,7 +10,7 @@
         }
     ],
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.4",
         "composer-plugin-api": "^2.0"
     },
     "require-dev": {
@@ -64,5 +64,8 @@
             "dev-main": "6.0.x-dev"
         },
         "class": "Ibexa\\PostInstall\\PostInstall"
+    },
+    "replace": {
+        "ibexa/post-install": "*"
     }
 }
