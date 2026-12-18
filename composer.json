@@ -66,6 +66,6 @@
         "class": "Ibexa\\PostInstall\\PostInstall"
     },
     "replace": {
-        "ibexa/post-install": "*"
+        "ibexa/post-install": "^6.0"
     }
 }
