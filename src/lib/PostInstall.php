@@ -104,8 +104,10 @@ class PostInstall implements PluginInterface, EventSubscriberInterface
         }
     }
 
-    private function relativePath(string $fromDir, string $to): string
-    {
+    private function relativePath(
+        string $fromDir,
+        string $to
+    ): string {
         $from = explode('/', trim(str_replace('\\', '/', (string)realpath($fromDir)), '/'));
         $target = explode('/', trim(str_replace('\\', '/', (string)realpath($to)), '/'));
 
