@@ -1,7 +1,7 @@
 {
     "name": "ibexa/post-install",
     "description": "Post Installation Tool for Ibexa products",
-    "license": "(GPL-2.0-only or proprietary)",
+    "license": "GPL-2.0-or-later",
     "type": "composer-plugin",
     "authors": [
         {
