@@ -149,18 +149,18 @@ final class ComposerRunTest extends TestCase
         array $extra = [],
         string ...$options
     ): string {
-        $repositories = [['packagist.org' => false]];
-        foreach (['1.0.0', '2.0.0'] as $version) {
-            $repositories[] = $this->createRepository('plugin-' . $version, [
+        $repositories = [
+            ['packagist.org' => false],
+            $this->createRepository('plugin-' . $plugin, [
                 'name' => 'se7enxweb/post-install',
-                'version' => $version,
+                'version' => $plugin,
                 'type' => 'composer-plugin',
                 'require' => ['composer-plugin-api' => '^2.0'],
                 'autoload' => ['psr-4' => ['Ibexa\\PostInstall\\' => 'src/lib/']],
                 'extra' => ['class' => 'Ibexa\\PostInstall\\PostInstall'],
-            ]);
-            $repositories[] = $this->createRepository('library-' . $version, ['name' => 'example/library', 'version' => $version]);
-        }
+            ]),
+            $this->createRepository('library-' . $library, ['name' => 'example/library', 'version' => $library]),
+        ];
 
         $this->filesystem->dumpFile($this->dir . '/project/script.php', '<?php
             echo "script: container ", is_dir("var/cache/prod") ? "there" : "gone", "\n";');
