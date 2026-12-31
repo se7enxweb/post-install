@@ -13,7 +13,8 @@ environment without debug, before the scripts of the project run:
     You can remove that folder after the update.
 
 - The folder also holds everything else that lies there, such as compiled templates and cache pools stored in files. This
-  is the same content that `cache:clear` renews. Sessions and uploads do not belong below `var/cache`.
+  is the same content that `cache:clear` renews. Sessions and uploads do not belong below `var/cache`, with one
+  exception: see [Stored files in the old folder](#stored-files-in-the-old-folder).
 - The next request or command builds a new container. This takes a moment, also after an update that did not concern the
   container.
 - A request that is still running can fail once if it needs a part of the old container it has not loaded yet.
@@ -28,6 +29,21 @@ To switch it off, add this to the `composer.json` of the project:
             "move-old-container": false
         }
     }
+
+### Stored files in the old folder
+
+Our project templates used to set the default file storage of Flysystem (`default_filesystem` in
+`config/packages/oneup_flysystem.yaml`) to `%kernel.cache_dir%/flysystem`. The platform does not use it, but the code of
+a project can. If the moved folder holds such files, the plugin says so. Then, before you remove the folder:
+
+1. Copy the files, with the name of the folder the plugin printed:
+
+       mkdir -p var/storage/flysystem
+       cp -Rpn var/cache/prod.before-update-20261231-101500/flysystem/. var/storage/flysystem/
+
+2. In `config/packages/oneup_flysystem.yaml`, set `location: '%kernel.project_dir%/var/storage/flysystem'`. The user of
+   the web server must be able to write there, and Git should ignore the folder.
+3. Run `php bin/console cache:clear --env=prod`.
 
 ## COPYRIGHT
 
