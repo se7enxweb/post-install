@@ -16,6 +16,50 @@
 composer require se7enxweb/post-install:^5.0.11.1
 ```
 
+## Old containers after an update
+
+Without debug, a site starts with the container Symfony built earlier. After an update, that container can call new
+classes with old arguments. Then every console command stops, `cache:clear` included.
+
+When `composer update` or `composer install` has changed packages, this plugin renames the cache folder of every
+environment without debug, before the scripts of the project run:
+
+    var/cache/prod was built before this update and is now var/cache/prod.before-update-20261231-101500.
+    You can remove that folder after the update.
+
+- The folder also holds everything else that lies there, such as compiled templates and cache pools stored in files. This
+  is the same content that `cache:clear` renews. Sessions and uploads do not belong below `var/cache`, with one
+  exception: see [Stored files in the old folder](#stored-files-in-the-old-folder).
+- The next request or command builds a new container. This takes a moment, also after an update that did not concern the
+  container.
+- A request that is still running can fail once if it needs a part of the old container it has not loaded yet.
+- The plugin only renames, it never removes a folder. An update never fails because of it: if the folder cannot be moved
+  or `var/cache` is a link, it prints what to do by hand.
+- It does not know cache folders outside `var/cache`, and it does not run with `--no-plugins`.
+
+To switch it off, add this to the `composer.json` of the project:
+
+    "extra": {
+        "se7enxweb/post-install": {
+            "move-old-container": false
+        }
+    }
+
+### Stored files in the old folder
+
+Our project templates used to set the default file storage of Flysystem (`default_filesystem` in
+`config/packages/oneup_flysystem.yaml`) to `%kernel.cache_dir%/flysystem`. The platform does not use it, but the code of
+a project can. If the moved folder holds such files, the plugin says so. Then, before you remove the folder:
+
+1. Copy the files, with the name of the folder the plugin printed:
+
+       mkdir -p var/storage/flysystem
+       cp -Rpn var/cache/prod.before-update-20261231-101500/flysystem/. var/storage/flysystem/
+
+2. In `config/packages/oneup_flysystem.yaml`, set `location: '%kernel.project_dir%/var/storage/flysystem'`. The user of
+   the web server must be able to write there, and Git should ignore the folder.
+3. Run `php bin/console cache:clear --env=prod`.
+
 Issues and pull requests: https://github.com/se7enxweb/post-install. The upstream README follows unchanged.
 
 ---
