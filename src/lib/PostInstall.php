@@ -25,6 +25,11 @@ class PostInstall implements PluginInterface, EventSubscriberInterface
     private const PRIORITY = 1000;
 
     /**
+     * The key of this package's settings under "extra" in the composer.json of the project.
+     */
+    private const NAME = 'se7enxweb/post-install';
+
+    /**
      * A Composer package name, vendor/name, as Composer itself validates it.
      */
     private const PACKAGE_NAME_PATTERN = '{^[a-z0-9]([_.-]?[a-z0-9]+)*/[a-z0-9](([_.]?|-{0,2})[a-z0-9]+)*$}iD';
@@ -51,13 +56,19 @@ class PostInstall implements PluginInterface, EventSubscriberInterface
     }
 
     /**
-     * @return array<string, array{string, int}>
+     * @return array<string, list<array{string, int}>>
      */
     public static function getSubscribedEvents(): array
     {
         return [
-            ScriptEvents::POST_INSTALL_CMD => ['linkReplacedIbexaPackages', self::PRIORITY],
-            ScriptEvents::POST_UPDATE_CMD => ['linkReplacedIbexaPackages', self::PRIORITY],
+            ScriptEvents::POST_INSTALL_CMD => [
+                ['linkReplacedIbexaPackages', self::PRIORITY],
+                ['moveOldContainerAway', self::PRIORITY],
+            ],
+            ScriptEvents::POST_UPDATE_CMD => [
+                ['linkReplacedIbexaPackages', self::PRIORITY],
+                ['moveOldContainerAway', self::PRIORITY],
+            ],
         ];
     }
 
@@ -103,6 +114,39 @@ class PostInstall implements PluginInterface, EventSubscriberInterface
                     $io->writeError(sprintf('<warning>[Ibexa PostInstall tool] Could not link %s to %s</warning>', $replacedName, $package->getName()));
                 }
             }
+        }
+    }
+
+    /**
+     * Moves the cache of production away when its container was built before the packages changed, so that the
+     * project's own scripts and the next command start with a new one. It never stops the update.
+     */
+    public function moveOldContainerAway(Event $event): void
+    {
+        $io = $event->getIO();
+        $extra = $event->getComposer()->getPackage()->getExtra();
+        if (($extra[self::NAME]['move-old-container'] ?? true) === false) {
+            return;
+        }
+
+        $result = (new OldContainer(
+            (string)getcwd(),
+            rtrim((string)$event->getComposer()->getConfig()->get('vendor-dir'), '/\\'),
+            (int)($_SERVER['REQUEST_TIME'] ?? time())
+        ))->moveAway();
+
+        foreach ($result['moved'] as $folder => $target) {
+            $io->write(sprintf(
+                '<info>%s was built before this update and is now %s. You can remove that folder after the update.</info>',
+                $folder,
+                $target
+            ));
+        }
+        foreach ($result['byHand'] as $folder) {
+            $io->writeError(sprintf(
+                '<warning>%s was built before this update and could not be moved. If the console stops, move that folder away yourself, then run: php bin/console cache:clear</warning>',
+                $folder
+            ));
         }
     }
 
