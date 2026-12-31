@@ -30,6 +30,11 @@ class PostInstall implements PluginInterface, EventSubscriberInterface
     private const NAME = 'se7enxweb/post-install';
 
     /**
+     * What to do with stored files in a folder that was moved away.
+     */
+    private const STORED_FILES = 'https://github.com/se7enxweb/post-install/blob/6.x/README.md#stored-files-in-the-old-folder';
+
+    /**
      * A Composer package name, vendor/name, as Composer itself validates it.
      */
     private const PACKAGE_NAME_PATTERN = '{^[a-z0-9]([_.-]?[a-z0-9]+)*/[a-z0-9](([_.]?|-{0,2})[a-z0-9]+)*$}iD';
@@ -129,17 +134,21 @@ class PostInstall implements PluginInterface, EventSubscriberInterface
             return;
         }
 
-        $result = (new OldContainer(
+        $container = new OldContainer(
             (string)getcwd(),
             rtrim((string)$event->getComposer()->getConfig()->get('vendor-dir'), '/\\'),
             (int)($_SERVER['REQUEST_TIME'] ?? time())
-        ))->moveAway();
+        );
+        $result = $container->moveAway();
 
         foreach ($result['moved'] as $folder => $target) {
             $io->write(sprintf(
-                '<info>%s was built before this update and is now %s. You can remove that folder after the update.</info>',
+                $container->hasStoredFiles($target)
+                    ? '<info>%1$s was built before this update and is now %2$s.</info> <comment>That folder also holds files of the default file storage, in %2$s/flysystem. Copy them before you remove it: %3$s</comment>'
+                    : '<info>%1$s was built before this update and is now %2$s. You can remove that folder after the update.</info>',
                 $folder,
-                $target
+                $target,
+                self::STORED_FILES
             ));
         }
         foreach ($result['byHand'] as $folder) {

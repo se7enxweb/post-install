@@ -76,6 +76,22 @@ final class OldContainer
     }
 
     /**
+     * Project templates used to keep the default file storage of Flysystem in the cache folder.
+     */
+    public function hasStoredFiles(string $folder): bool
+    {
+        $storage = $this->projectDir . '/' . $folder . '/flysystem';
+        if (!is_dir($storage)) {
+            return false;
+        }
+
+        // The folder can belong to the user of the web server alone
+        $files = @scandir($storage);
+
+        return $files === false || count($files) > 2;
+    }
+
+    /**
      * @return array<string, int> the time the container was built, by folder
      */
     private function findCaches(): array

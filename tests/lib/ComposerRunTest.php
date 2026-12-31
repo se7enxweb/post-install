@@ -20,6 +20,7 @@ use Symfony\Component\Process\Process;
 final class ComposerRunTest extends TestCase
 {
     private const MOVED = 'var/cache/prod was built before this update';
+    private const REMOVE = 'You can remove that folder after the update.';
 
     private Filesystem $filesystem;
 
@@ -83,6 +84,27 @@ final class ComposerRunTest extends TestCase
         self::assertStringContainsString(self::MOVED, $output);
         self::assertStringNotContainsString('script:', $output);
         self::assertDirectoryDoesNotExist($this->dir . '/project/var/cache/prod');
+    }
+
+    public function testStoredFilesAreNamedBeforeFolderIsRemoved(): void
+    {
+        $this->installAndBuild('2.0.0', '1.0.0');
+        $this->filesystem->dumpFile($this->dir . '/project/var/cache/prod/flysystem/report.txt', 'kept');
+
+        $output = $this->runComposer('update', '2.0.0', '2.0.0');
+
+        $this->assertMoved($output);
+        self::assertStringContainsString('Copy them before you remove it', $output);
+        self::assertStringNotContainsString(self::REMOVE, $output);
+        self::assertCount(1, (array)glob($this->dir . '/project/var/cache/prod.before-update-*/flysystem/report.txt'));
+    }
+
+    public function testEmptyFileStorageIsNotNamed(): void
+    {
+        $this->installAndBuild('2.0.0', '1.0.0');
+        $this->filesystem->mkdir($this->dir . '/project/var/cache/prod/flysystem');
+
+        self::assertStringContainsString(self::REMOVE, $this->runComposer('update', '2.0.0', '2.0.0'));
     }
 
     public function testInstallWithoutChangesLeavesContainer(): void
