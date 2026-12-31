@@ -19,9 +19,9 @@
         "phpstan/phpstan": "^1",
         "phpstan/phpstan-phpunit": "^1",
         "phpstan/phpstan-webmozart-assert": "^1",
+        "phpunit/phpunit": "^9.6",
         "se7enxweb/code-style": "^2.3.1.1",
-        "se7enxweb/synergy": "~5.4.61",
-        "symfony/phpunit-bridge": "^5.2"
+        "se7enxweb/synergy": "~5.4.61"
     },
     "autoload": {
         "psr-4": {
