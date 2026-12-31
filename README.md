@@ -12,6 +12,8 @@ environment without debug, before the scripts of the project run:
     var/cache/prod was built before this update and is now var/cache/prod.before-update-20261231-101500.
     You can remove that folder after the update.
 
+- The folder also holds everything else that lies there, such as compiled templates and cache pools stored in files. This
+  is the same content that `cache:clear` renews. Sessions and uploads do not belong below `var/cache`.
 - The next request or command builds a new container. This takes a moment, also after an update that did not concern the
   container.
 - A request that is still running can fail once if it needs a part of the old container it has not loaded yet.
